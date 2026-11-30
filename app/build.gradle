@@ -3,16 +3,28 @@ plugins {
 }
 
 android {
-    compileSdkVersion 29
-    buildToolsVersion "30.0.3"
+    namespace 'io.github.virresh.matvt'
+    compileSdk 34
+    buildToolsVersion "34.0.0"
 
     defaultConfig {
         applicationId "io.github.virresh.matvt"
         minSdkVersion 24
+        // Keep the upstream target level so accessibility/overlay behaviour is
+        // unchanged on the CAT S22's Android 13 build.
         targetSdkVersion 29
-        versionCode 103
-        versionName '1.0.3'
+        // versionCode 110 is the catfork.6 preview-polish build; 109 is the
+        // catfork.5 animated-cursor build; 108 is the installed catfork.4
+        // build; 107 is catfork.3, 106 is catfork.2 and 105 is the
+        // v1.0.4-catfork.1 rollback. A higher code lets "adb install -r"
+        // replace the current build without clearing data.
+        versionCode 110
+        versionName '1.0.3-catfork.6'
 
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {
@@ -31,4 +43,157 @@ dependencies {
 
     implementation 'androidx.appcompat:appcompat:1.2.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.0.4'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// The custom cursor set is small enough to validate at build time. This runs on
+// the Gradle JVM (javax.imageio), so it does not need a device or Android test.
+//
+// Two genuine classes exist and must not be confused:
+//  - static/binary: the 7 shipped PNGs plus the binary-alpha animated frames
+//    (kirby normal). Exactly 32x32, binary alpha, transparent background,
+//    expected hotspot geometry where pinned.
+//  - animated/smooth: offline-converted .ani frames with anti-aliased edges.
+//    Exactly 32x32 with transparency, but semi-transparent pixels are genuine
+//    artwork, not corruption. Frame counts pin the offline conversion contract
+//    (kirby 4+24, star 100+13); a changed count fails loudly instead of
+//    silently shipping a different animation.
+def cursorAssetNames = [
+        'cursor_bmo.png',
+        'cursor_crosshair.png',
+        'cursor_pikachu.png',
+        'cursor_gastly.png',
+        'cursor_ivysaur.png',
+        'cursor_gengar.png',
+        'cursor_scroll_vertical.png'
+]
+
+def animatedBinaryNames = (0..3).collect { String.format('anim_kirby_n_f%02d.png', it) }
+def animatedSmoothNames =
+        (0..23).collect { String.format('anim_kirby_s_f%02d.png', it) } +
+        (0..99).collect { String.format('anim_star_n_f%03d.png', it) } +
+        (0..12).collect { String.format('anim_star_s_f%02d.png', it) }
+
+tasks.register('verifyCursorAssets') {
+    def assetDir = layout.projectDirectory.dir('src/main/res/drawable-nodpi')
+    inputs.dir(assetDir)
+    doLast {
+        def checkBinary
+        checkBinary = { file, name, pinGeometry ->
+            def image = javax.imageio.ImageIO.read(file)
+            if (image == null) {
+                throw new GradleException("Unreadable cursor asset: ${file}")
+            }
+            if (image.width != 32 || image.height != 32) {
+                throw new GradleException("${name} is ${image.width}x${image.height}, expected 32x32")
+            }
+            if (!image.colorModel.hasAlpha()) {
+                throw new GradleException("${name} has no alpha channel")
+            }
+            boolean transparent = false
+            boolean opaque = false
+            int minX = image.width
+            int minY = image.height
+            int maxX = -1
+            int maxY = -1
+            for (int y = 0; y < image.height; y++) {
+                for (int x = 0; x < image.width; x++) {
+                    int alpha = (image.getRGB(x, y) >>> 24) & 0xff
+                    if (alpha == 0) {
+                        transparent = true
+                    } else if (alpha == 255) {
+                        opaque = true
+                        minX = Math.min(minX, x)
+                        minY = Math.min(minY, y)
+                        maxX = Math.max(maxX, x)
+                        maxY = Math.max(maxY, y)
+                    } else {
+                        throw new GradleException("${name} has semi-transparent alpha ${alpha} at ${x},${y}")
+                    }
+                }
+            }
+            if (!transparent || !opaque) {
+                throw new GradleException("${name} must contain both transparent and opaque pixels")
+            }
+            pinGeometry(image, name, minX, minY, maxX, maxY)
+        }
+        def pinStaticGeometry = { image, name, minX, minY, maxX, maxY ->
+            def bounds = [minX, minY, maxX + 1, maxY + 1]
+            double centerX = (bounds[0] + bounds[2]) / 2.0d
+            double centerY = (bounds[1] + bounds[3]) / 2.0d
+            if (name == 'cursor_crosshair.png') {
+                if (bounds != [0, 0, 27, 27] || Math.abs(centerX - 13.5d) > 0.001d
+                        || Math.abs(centerY - 13.5d) > 0.001d) {
+                    throw new GradleException("cursor_crosshair.png alpha bounds ${bounds} " +
+                            "center ${centerX},${centerY}; expected [0, 0, 27, 27] / 13.5,13.5")
+                }
+            }
+            if (name == 'cursor_scroll_vertical.png') {
+                if (bounds != [11, 0, 21, 32] || Math.abs(centerX - 16.0d) > 0.001d
+                        || Math.abs(centerY - 16.0d) > 0.001d) {
+                    throw new GradleException("cursor_scroll_vertical.png alpha bounds ${bounds} " +
+                            "center ${centerX},${centerY}; expected [11, 0, 21, 32] / 16,16")
+                }
+            }
+        }
+        cursorAssetNames.each { name ->
+            def file = assetDir.file(name).asFile
+            if (!file.isFile()) {
+                throw new GradleException("Missing cursor asset: ${file}")
+            }
+            checkBinary(file, name, pinStaticGeometry)
+        }
+        animatedBinaryNames.each { name ->
+            def file = assetDir.file(name).asFile
+            if (!file.isFile()) {
+                throw new GradleException("Missing animated cursor frame: ${file}")
+            }
+            // Same binary-alpha contract as static art, no geometry pin: frame
+            // bounds legitimately differ across the animation.
+            checkBinary(file, name, { image, n, minX, minY, maxX, maxY -> })
+        }
+        animatedSmoothNames.each { name ->
+            def file = assetDir.file(name).asFile
+            if (!file.isFile()) {
+                throw new GradleException("Missing animated cursor frame: ${file}")
+            }
+            def image = javax.imageio.ImageIO.read(file)
+            if (image == null) {
+                throw new GradleException("Unreadable cursor asset: ${file}")
+            }
+            if (image.width != 32 || image.height != 32) {
+                throw new GradleException("${name} is ${image.width}x${image.height}, expected 32x32")
+            }
+            if (!image.colorModel.hasAlpha()) {
+                throw new GradleException("${name} has no alpha channel")
+            }
+            boolean transparent = false
+            boolean visible = false
+            for (int y = 0; y < image.height; y++) {
+                for (int x = 0; x < image.width; x++) {
+                    int alpha = (image.getRGB(x, y) >>> 24) & 0xff
+                    if (alpha == 0) {
+                        transparent = true
+                    }
+                    if (alpha >= 128) {
+                        visible = true
+                    }
+                }
+            }
+            if (!transparent) {
+                throw new GradleException("${name} has no transparent background")
+            }
+            if (!visible) {
+                throw new GradleException("${name} has no visible pixels")
+            }
+        }
+        println "Verified ${cursorAssetNames.size()} static + " +
+                "${animatedBinaryNames.size()} binary-alpha animated + " +
+                "${animatedSmoothNames.size()} smooth-alpha animated cursor assets: " +
+                "32x32, transparent background, expected hotspot geometry."
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn 'verifyCursorAssets'
 }

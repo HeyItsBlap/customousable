@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# never publish build outputs or signing artifacts
+*.apk
+*.aab
+*.keystore
+*.jks
+

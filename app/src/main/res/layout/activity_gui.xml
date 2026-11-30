@@ -1,242 +1,376 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView android:layout_width="match_parent"
+<!-- Minimal single-list settings: one ScrollView serves portrait and
+     landscape (no land variant, so both orientations share one focus order).
+     Flat rows on black; section labels gray; focus is a white outline plus
+     label emphasis, never color alone. Every visible control is reachable by
+     D-pad alone in one linear UP/DOWN chain with no wrap. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorPrimaryDark"
-    xmlns:android="http://schemas.android.com/apk/res/android" >
+    android:background="@color/black"
+    android:fillViewport="true">
     <LinearLayout
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20.0dip">
+        android:padding="16dp">
 
         <TextView
-            android:layout_width="fill_parent"
+            android:id="@+id/tv_title"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20.0dip"
-            android:text="Service Status"
-            android:textAlignment="center"
-            android:textColor="#CA0000"
-            android:textSize="20.0sp" />
-
-        <TextView
+            android:maxLines="2"
+            android:text="Customousable"
             android:textColor="@color/white"
-            android:id="@+id/gui_acc_perm"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:text="Accessibility Permission"
-            android:textAlignment="textStart"
-            android:textSize="20.0sp" />
+            android:textSize="20sp"
+            app:autoSizeMaxTextSize="20sp"
+            app:autoSizeMinTextSize="12sp"
+            app:autoSizeStepGranularity="1sp"
+            app:autoSizeTextType="uniform" />
 
         <TextView
-            android:textColor="@color/white"
-            android:id="@+id/gui_acc_serv"
-            android:layout_width="fill_parent"
+            android:id="@+id/tv_status_summary"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Accessibility Service"
-            android:textAlignment="textStart"
-            android:textSize="20.0sp" />
-
-        <TextView
-            android:textColor="@color/white"
-            android:id="@+id/gui_overlay_perm"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:text="Overlay Permission"
-            android:textAlignment="textStart"
-            android:textSize="20.0sp" />
-
-        <TextView
-            android:textColor="@color/white"
-            android:id="@+id/gui_overlay_serv"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:text="Overlay Service"
-            android:textAlignment="textStart"
-            android:textSize="20.0sp" />
+            android:layout_marginTop="4dp"
+            android:text="Checking status…"
+            android:textColor="@color/gray_text"
+            android:textSize="14sp" />
 
         <Button
             android:id="@+id/gui_setup_perm"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="20.0dip"
-            android:background="@drawable/bg_button"
-            android:nextFocusDown="@id/dsbar_mouse_size"
-            android:paddingStart="5dp"
-            android:paddingEnd="5dp"
-            android:text="SETUP PERMISSIONS"
-            android:textColor="@color/white" />
+            android:layout_marginTop="8dp"
+            android:background="@drawable/btn_primary"
+            android:minHeight="48dp"
+            android:nextFocusUp="@id/tv_title"
+            android:nextFocusDown="@id/cursor_selector"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textAllCaps="false"
+            android:text="Set up"
+            android:textColor="@color/black"
+            android:textSize="16sp" />
 
         <TextView
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20.0dip"
-            android:text="Other Settings"
-            android:textAlignment="center"
-            android:textColor="#CA0000"
-            android:textSize="20.0sp" />
-
-
-        <LinearLayout
-            android:id="@+id/mouse_style"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_marginTop="16dp"
+            android:accessibilityHeading="true"
+            android:text="Cursor"
+            android:textColor="@color/gray_text"
+            android:textSize="12sp" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Mouse Size (Small to Large)"
-                android:textAlignment="textStart"
-                android:textColor="@color/white"
-                android:textSize="20.0sp" />
-
-            <SeekBar
-                android:id="@+id/dsbar_mouse_size"
-                style="@style/Widget.AppCompat.SeekBar.Discrete"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:focusable="true"
-                android:foregroundTint="@color/white"
-                android:max="4"
-                android:nextFocusUp="@id/gui_setup_perm"
-                android:nextFocusDown="@id/dsbar_mouse_scspeed"
-                android:progress="1"
-                android:progressBackgroundTint="@color/white_2"
-                android:progressTint="@color/white"
-                android:thumbTint="@color/white"
-                android:tickMarkTint="@color/white" />
-
-        </LinearLayout>
-
+        <!-- Cursor carousel: the ENTIRE row is one focus stop. DPAD LEFT/RIGHT
+             cycles the ten choices and live-applies; DPAD CENTER (or a tap on
+             the row) toggles the Normal/Scroll preview role without changing
+             the persisted choice or the real overlay mode. UP/DOWN leaves the
+             row. Chevrons are touch targets only, never D-pad stops. The
+             white focus outline is drawn ONLY around the preview window
+             (preview_box mirrors the row's focused state); the row itself
+             stays flat so focus never shifts the layout. -->
         <LinearLayout
-            android:id="@+id/mouse_scroll_speed"
+            android:id="@+id/cursor_selector"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Scroll Speed (Fast to Slow)"
-                android:textAlignment="textStart"
-                android:textColor="@color/white"
-                android:textSize="20.0sp" />
-
-            <SeekBar
-                android:id="@+id/dsbar_mouse_scspeed"
-                style="@style/Widget.AppCompat.SeekBar.Discrete"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:focusable="true"
-                android:foregroundTint="@color/white"
-                android:max="20"
-                android:nextFocusUp="@id/dsbar_mouse_size"
-                android:nextFocusDown="@id/sp_mouse_icon"
-                android:progress="4"
-                android:progressBackgroundTint="@color/white_2"
-                android:progressTint="@color/white"
-                android:thumbTint="@color/white"
-                android:tickMarkTint="@color/white" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/mouse_icon"
-            android:layout_width="match_parent"
-            android:layout_height="30dp"
+            android:layout_marginTop="4dp"
+            android:background="@android:color/transparent"
+            android:clickable="true"
+            android:defaultFocusHighlightEnabled="false"
+            android:focusable="true"
+            android:gravity="center_horizontal|center_vertical"
+            android:nextFocusUp="@id/gui_setup_perm"
+            android:nextFocusDown="@id/dsbar_mouse_size"
             android:orientation="horizontal"
-            android:weightSum="1">
+            android:padding="8dp">
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.50"
-                android:text="Mouse Icon"
-                android:textAlignment="textStart"
-                android:textColor="@color/white"
-                android:textSize="20.0sp" />
+                android:id="@+id/chevron_left"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:clickable="true"
+                android:focusable="false"
+                android:gravity="center"
+                android:text="‹"
+                android:textColor="@color/gray_text"
+                android:textSize="36sp" />
 
-            <Spinner
-                android:id="@+id/sp_mouse_icon"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.50"
-                android:drawSelectorOnTop="true"
-                android:popupBackground="@drawable/focus_selector"
-                android:dropDownWidth="match_parent"
-                android:nextFocusUp="@id/dsbar_mouse_scspeed"
-                android:nextFocusDown="@id/cb_border_window"
-                android:spinnerMode="dropdown" />
+            <LinearLayout
+                android:id="@+id/cursor_center"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:duplicateParentState="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:id="@+id/preview_box"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/preview_focus"
+                    android:duplicateParentState="true"
+                    android:padding="12dp">
+
+                    <io.github.virresh.matvt.gui.CursorPreviewView
+                        android:id="@+id/cursor_preview"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/cursor_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Default"
+                    android:textColor="@color/white"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/cursor_role"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Normal"
+                    android:textColor="@color/gray_text"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/chevron_right"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:clickable="true"
+                android:focusable="false"
+                android:gravity="center"
+                android:text="›"
+                android:textColor="@color/gray_text"
+                android:textSize="36sp" />
         </LinearLayout>
 
-        <CheckBox
-            android:nextFocusUp="@id/sp_mouse_icon"
-            android:id="@+id/cb_border_window"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:buttonTint="@color/white"
-            android:layoutDirection="rtl"
-            android:text="Bordered Window"
-            android:textColor="@color/white"
-            android:textSize="20sp" />
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Size"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tv_size_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="20 px"
+                android:textColor="@color/gray_text"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/dsbar_mouse_size"
+            style="@style/Widget.AppCompat.SeekBar.Discrete"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="true"
+            android:max="20"
+            android:nextFocusUp="@id/cursor_selector"
+            android:nextFocusDown="@id/dsbar_mouse_scspeed"
+            android:progress="1"
+            android:progressTint="@color/white"
+            android:thumbTint="@color/white"
+            android:tickMarkTint="@color/white" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Scroll speed"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tv_scroll_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="4"
+                android:textColor="@color/gray_text"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/dsbar_mouse_scspeed"
+            style="@style/Widget.AppCompat.SeekBar.Discrete"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="true"
+            android:max="20"
+            android:nextFocusUp="@id/dsbar_mouse_size"
+            android:nextFocusDown="@id/cb_disable_bossKey"
+            android:progress="4"
+            android:progressTint="@color/white"
+            android:thumbTint="@color/white"
+            android:tickMarkTint="@color/white" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:accessibilityHeading="true"
+            android:text="Activation"
+            android:textColor="@color/gray_text"
+            android:textSize="12sp" />
 
         <CheckBox
             android:id="@+id/cb_disable_bossKey"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/row_focus"
             android:buttonTint="@color/white"
-            android:layoutDirection="rtl"
-            android:nextFocusUp="@id/cb_border_window"
-            android:text="Disable Boss Key (useful for full size remotes)"
+            android:minHeight="48dp"
+            android:nextFocusUp="@id/dsbar_mouse_scspeed"
+            android:nextFocusDown="@id/cb_override"
+            android:text="Disable activation"
             android:textColor="@color/white"
-            android:textSize="20sp" />
+            android:textSize="16sp" />
 
         <CheckBox
             android:id="@+id/cb_override"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
+            android:background="@drawable/row_focus"
             android:buttonTint="@color/white"
-            android:layoutDirection="rtl"
-            android:text="Override Activation Key"
+            android:minHeight="48dp"
+            android:nextFocusUp="@id/cb_disable_bossKey"
+            android:nextFocusDown="@id/rb_match_mode_keycode"
+            android:text="Override activation key"
             android:textColor="@color/white"
-            android:textSize="20sp" />
+            android:textSize="16sp" />
 
         <LinearLayout
-            android:weightSum="1"
-            android:orientation="horizontal"
             android:id="@+id/boss_override"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-            <EditText
-                android:inputType="number"
-                android:hint="(Default: 164)"
-                android:id="@+id/et_override"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:layout_weight="0.20"
-                android:textColorHint="@color/white_2"
-                android:buttonTint="@color/white"
-                android:textColor="@color/white"
-                android:textSize="20sp" />
+                android:layout_marginTop="8dp"
+                android:text="Match activation key by"
+                android:textColor="@color/gray_text"
+                android:textSize="14sp" />
+
+            <RadioGroup
+                android:id="@+id/rg_match_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/rb_match_mode_keycode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/row_focus"
+                    android:buttonTint="@color/white"
+                    android:checked="true"
+                    android:minHeight="48dp"
+                    android:nextFocusUp="@id/cb_override"
+                    android:nextFocusDown="@id/rb_match_mode_scancode"
+                    android:text="Key code"
+                    android:textColor="@color/white"
+                    android:textSize="16sp" />
+
+                <RadioButton
+                    android:id="@+id/rb_match_mode_scancode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/row_focus"
+                    android:buttonTint="@color/white"
+                    android:minHeight="48dp"
+                    android:nextFocusUp="@id/rb_match_mode_keycode"
+                    android:nextFocusDown="@id/et_override"
+                    android:text="Scan code"
+                    android:textColor="@color/white"
+                    android:textSize="16sp" />
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/tv_capture_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/gray_text"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/et_override"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_ghost"
+                    android:hint="(Default: 164)"
+                    android:inputType="number"
+                    android:minHeight="48dp"
+                    android:nextFocusUp="@id/rb_match_mode_scancode"
+                    android:nextFocusDown="@id/bt_capture"
+                    android:nextFocusRight="@id/bt_capture"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textColor="@color/white"
+                    android:textColorHint="@color/gray_text"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/bt_capture"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/btn_ghost"
+                    android:minHeight="48dp"
+                    android:nextFocusLeft="@id/et_override"
+                    android:nextFocusUp="@id/et_override"
+                    android:nextFocusDown="@id/bt_override"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textAllCaps="false"
+                    android:text="Capture key"
+                    android:textColor="@color/white"
+                    android:textSize="16sp" />
+            </LinearLayout>
 
             <Button
                 android:id="@+id/bt_override"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="0.80"
-                android:background="@drawable/bg_button"
-                android:buttonTint="@color/white"
-                android:nextFocusUp="@id/cb_override"
-                android:text="SAVE"
-                android:textColor="@color/white"
-                android:textSize="20sp" />
-
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/btn_primary"
+                android:minHeight="48dp"
+                android:nextFocusUp="@id/bt_capture"
+                android:textAllCaps="false"
+                android:text="Save"
+                android:textColor="@color/black"
+                android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

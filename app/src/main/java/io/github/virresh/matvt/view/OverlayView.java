@@ -2,7 +2,6 @@ package io.github.virresh.matvt.view;
 
 import android.content.Context;
 import android.graphics.PixelFormat;
-import android.os.Build;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -19,18 +18,14 @@ public class OverlayView extends RelativeLayout {
         overlayParams.height = WindowManager.LayoutParams.MATCH_PARENT;
         overlayParams.format = PixelFormat.TRANSPARENT;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            overlayParams.type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY |
-                    WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY;
-            overlayParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
-                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
-
-        } else {
-            overlayParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
-                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
-            overlayParams.type = WindowManager.LayoutParams.TYPE_PRIORITY_PHONE;
-        }
+        // This overlay is only created by the accessibility service. Use the
+        // dedicated accessibility window type instead of the old
+        // TYPE_ACCESSIBILITY_OVERLAY | TYPE_SYSTEM_OVERLAY expression, whose
+        // bitwise OR collapses to TYPE_APPLICATION_OVERLAY on API 26+.
+        overlayParams.type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY;
+        overlayParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
 
         wm.addView(this, overlayParams);
     }

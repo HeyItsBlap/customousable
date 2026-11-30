@@ -63,6 +63,13 @@ public class PointerControl {
         }
     }
 
+    /**
+     * Select the automatic scroll-mode cursor (or restore the configured one).
+     */
+    public void setScrollCursor (boolean active) {
+        mCursorView.setScrollCursorActive(active);
+    }
+
     public static boolean isBordered = false;
 
     public void move (int direction, int momentum) {

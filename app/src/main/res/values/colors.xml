@@ -7,4 +7,7 @@
     <color name="black">#ff000000</color>
     <color name="white">#ffffffff</color>
     <color name="white_2">#D2E3E3E3</color>
+    <!-- Minimal settings theme: muted gray subtext, hairline outlines. -->
+    <color name="gray_text">#FF999999</color>
+    <color name="preview_patch">#FF141414</color>
 </resources>

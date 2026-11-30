@@ -1,6 +1,26 @@
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/virresh/matvt?style=for-the-badge) ![GitHub all releases](https://img.shields.io/github/downloads/virresh/matvt/total?style=for-the-badge)](https://github.com/virresh/matvt/releases/latest)    [![Gitter](https://img.shields.io/gitter/room/virresh/matvt?style=for-the-badge)](https://gitter.im/virresh/community)   <a href="https://www.buymeacoffee.com/support4all" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height=30 ></a> [![Website](https://img.shields.io/badge/Website-MATVT%20Website-blueviolet?style=for-the-badge)](https://virresh.github.io/projects/matvt)
 
 
+> **Customousable — CAT S22 phone fork (v1.0.3 baseline, `1.0.3-catfork.6` / vc110).**
+> A phone port of MATVT for the CAT S22 Flip: shipped-v1.0.3 click/scroll engine,
+> key-code/scan-code activation capture, 10 cursors (2 original + 6 custom static +
+> 2 animated packs) with live preview, phone 0..20 mouse-size/scroll controls,
+> one-screen black-and-white settings UI. Build/test/install notes are in
+> [docs/PHONE-FORK.md](docs/PHONE-FORK.md).
+>
+> Install: build `assembleDebug`, `adb install -r` the debug APK (debug-signed,
+> not a release), then grant **Display over other apps** *before* enabling the
+> MATVT accessibility service. Upgrades keep data (same package, same cert).
+>
+> **License warning:** code is upstream GPLv3 (`LICENSE`), but the bundled
+> third-party cursor art ships with **unverified redistribution rights** (owner
+> publishes as-is; see docs). It is not public domain, cleared, or GPL-covered.
+>
+> ---
+>
+> *The remainder of this README is upstream virresh/matvt's TV documentation,
+> preserved for attribution and history.*
+
 #### Please read the After Install instructions carefully otherwise you might end up soft-bricking yourself (it's possible to recover, but why do you want to risk it, eh?)
 
 # MATVT: Mouse for Android TV Toggle
